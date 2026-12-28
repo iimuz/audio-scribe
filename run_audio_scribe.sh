@@ -183,8 +183,8 @@ function strip_markdown_fence() {
   local file="$1"
 
   [[ -s "$file" ]] || return 0
-  head -n1 "$file" | grep -qE '^```' || return 0
-  tail -n1 "$file" | grep -qE '^```[[:space:]]*$' || return 0
+  grep -qE '^```' < <(head -n1 "$file") || return 0
+  grep -qE '^```[[:space:]]*$' < <(tail -n1 "$file") || return 0
 
   local stripped
   stripped=$(mktemp)
@@ -433,7 +433,7 @@ function main() {
 
   # Requirement 9: cleanup interim files on success
   log_info "Cleaning up interim files for base: ${base}"
-  rm -f "${INTERIM_DIR}/${base}"*
+  rm -f "${INTERIM_DIR:?}/${base:?}"*
 
   log_info "Done. Results in: ${video_dir}"
 }
